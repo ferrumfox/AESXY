@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 ferrumfox.
+  All rights reserved.
+  SPDX-License-Identifier: LicenseRef-AESXY-Proprietary
+-->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AESXY — безопасный ввод</title>
+  <link rel="stylesheet" href="compose.css" />
+</head>
+<body>
+  <div class="wrap">
+    <h1>AESXY — безопасный ввод</h1>
+    <p class="sub">
+      Полный интерфейс: <strong>иконка AESXY → AESXY Чат</strong> (диалоги и автоотправка).
+      Здесь — короткий режим: шифрование на прокси и кнопка «В чат VK».
+    </p>
+
+    <div class="panel">
+      <div class="row">
+        <label for="peer">Peer / sel (для ссылки, опционально)</label>
+        <input type="text" id="peer" placeholder="из URL ?sel=…" />
+      </div>
+      <div class="row">
+        <label for="plain">Сообщение</label>
+        <textarea id="plain" placeholder="Введите текст…"></textarea>
+      </div>
+      <div class="actions">
+        <button type="button" id="btn-encrypt">Зашифровать</button>
+        <button type="button" id="btn-send-vk" class="secondary" disabled>В чат VK</button>
+        <button type="button" id="btn-copy" class="secondary" disabled>Скопировать</button>
+      </div>
+      <div class="row" style="margin-top: 14px">
+        <label>Ciphertext</label>
+        <div class="out" id="out">—</div>
+      </div>
+      <p class="status" id="status"></p>
+      <div class="links">
+        <a id="link-proxy-compose" href="#" target="_blank" rel="noopener">Та же страница на прокси</a>
+        ·
+        <button type="button" id="btn-open-im" class="danger-outline">Открыть vk.com/im</button>
+      </div>
+    </div>
+  </div>
+  <script src="compose.js"></script>
+</body>
+</html>

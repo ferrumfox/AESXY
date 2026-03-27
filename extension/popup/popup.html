@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 ferrumfox.
+  All rights reserved.
+  SPDX-License-Identifier: LicenseRef-AESXY-Proprietary
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AESXY</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="popup">
+    <h1>AESXY <small>2.2.0</small></h1>
+    <p id="status" class="status">Checking proxy…</p>
+    <label class="row">
+      <span>Active key</span>
+      <select id="key-select"></select>
+    </label>
+    <label class="row">
+      <span>API URL</span>
+      <input type="text" id="api-url" placeholder="http://127.0.0.1:8765" />
+    </label>
+    <div class="actions">
+      <button id="save-api">Save API URL</button>
+      <button id="generate-key">Generate key</button>
+    </div>
+
+    <div class="actions compose-single">
+      <button type="button" id="btn-aesxy-chat" class="primary-accent">AESXY Чат…</button>
+    </div>
+    <p class="hint">Диалоги ВК, ключи, автоотправка. Нужна открытая вкладка vk.com в этом окне.</p>
+    <div class="actions compose-single">
+      <button type="button" id="btn-secure-compose" class="btn-secondary-lite">Композер (только текст)</button>
+    </div>
+
+    <label class="row">
+      <span>Encryption for outgoing messages</span>
+      <input type="checkbox" id="encryption-enabled" checked />
+    </label>
+
+    <label class="row">
+      <span>VK proxy route (VK only, host internet unaffected)</span>
+      <input type="checkbox" id="vk-proxy-enabled" checked />
+    </label>
+    <div class="actions">
+      <button id="btn-host-check">Check/Start host helper</button>
+    </div>
+
+    <label class="row">
+      <span>Paranoid mode: show raw ciphertext in chat (no auto decrypt)</span>
+      <input type="checkbox" id="show-raw-cipher" />
+    </label>
+
+    <div class="actions">
+      <button id="btn-verify-encryption">Verify encryption pipeline</button>
+    </div>
+
+    <hr />
+
+    <div class="key-manager">
+      <div class="km-title">Key Manager</div>
+      <div class="actions km-actions">
+        <button id="btn-generate-from-passphrase">Generate from passphrase</button>
+        <button id="btn-add-key">Add key</button>
+        <button id="btn-rename-key">Rename key</button>
+        <button id="btn-delete-key">Delete key</button>
+      </div>
+
+      <div class="actions km-actions">
+        <button id="btn-export-active">Export active</button>
+        <button id="btn-export-all">Export all</button>
+      </div>
+
+      <div class="km-import">
+        <label class="row" style="margin-bottom:8px;">
+          <span>Import keys JSON</span>
+          <textarea id="import-json" rows="6" placeholder='Paste key object or array (must include {"name","key"}).'></textarea>
+        </label>
+        <button id="btn-import-keys">Import JSON</button>
+      </div>
+    </div>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

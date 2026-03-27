@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 ferrumfox.
+  All rights reserved.
+  SPDX-License-Identifier: LicenseRef-AESXY-Proprietary
+-->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AESXY — безопасный ввод</title>
+  <style>
+    :root {
+      --bg: #12141c;
+      --panel: #1a1d2e;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --accent: #7c9cff;
+      --border: #3c4043;
+      --ok: #81c995;
+      --err: #f28b82;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px max(24px, 6vw);
+    }
+    .wrap { max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 0 0 6px; font-weight: 600; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 20px; line-height: 1.45; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; }
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d0f14;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 140px; resize: vertical; font-family: inherit; }
+    .row { margin-bottom: 14px; }
+    .row:last-child { margin-bottom: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #0a0c10;
+      font-weight: 600;
+    }
+    button.secondary { background: #3c4043; color: var(--text); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .out {
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+      white-space: pre-wrap;
+      max-height: 180px;
+      overflow: auto;
+      padding: 10px;
+      background: #0d0f14;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .status { font-size: 0.8rem; margin-top: 10px; min-height: 1.2em; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    a.hl { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>AESXY — безопасный ввод</h1>
+    <p class="sub" style="background:#1e2436;padding:12px;border-radius:10px;border:1px solid var(--accent);">
+      <strong>Полноценный чат</strong> (диалоги, ключи, автоотправка без копирования) — в расширении:
+      <strong>иконка AESXY → «AESXY Чат…»</strong>. Нужна открытая вкладка <code>vk.com</code> в том же окне.
+      Эта страница — упрощённый режим только с шифрованием на прокси.
+    </p>
+    <p class="sub">
+      Текст набирается здесь (не в поле чата ВК), затем шифруется на хосте через API прокси.
+      Дальше скопируйте ciphertext в VK или используйте расширение.
+    </p>
+
+    <div class="panel">
+      <div class="row">
+        <label for="peer">Peer / sel (для ссылки на чат, опционально)</label>
+        <input type="text" id="peer" placeholder="например 123456789 или из URL ?sel=..." />
+      </div>
+      <div class="row">
+        <label for="plain">Сообщение (plaintext — только до шифрования)</label>
+        <textarea id="plain" placeholder="Введите текст…"></textarea>
+      </div>
+      <div class="actions">
+        <button type="button" id="btn-encrypt">Зашифровать</button>
+        <button type="button" id="btn-copy" class="secondary" disabled>Скопировать шифротекст</button>
+        <button type="button" id="btn-open-vk" class="secondary" disabled>Открыть vk.com/im</button>
+      </div>
+      <div class="row" style="margin-top:14px;">
+        <label>Ciphertext</label>
+        <div class="out" id="out">—</div>
+      </div>
+      <p class="status" id="status"></p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const LEGACY_PREFIX = '.vksec:';
+      let cipherPrefix = LEGACY_PREFIX;
+      const peerEl = document.getElementById('peer');
+      const plainEl = document.getElementById('plain');
+      const outEl = document.getElementById('out');
+      const statusEl = document.getElementById('status');
+      const btnEnc = document.getElementById('btn-encrypt');
+      const btnCopy = document.getElementById('btn-copy');
+      const btnVk = document.getElementById('btn-open-vk');
+
+      const params = new URLSearchParams(location.search);
+      const qPeer = params.get('peer');
+      if (qPeer) peerEl.value = qPeer;
+
+      function setStatus(msg, isErr) {
+        statusEl.textContent = msg || '';
+        statusEl.className = 'status' + (isErr ? ' err' : msg ? ' ok' : '');
+      }
+
+      let lastCipher = '';
+
+      async function encrypt() {
+        setStatus('');
+        const plaintext = plainEl.value;
+        if (!plaintext) {
+          setStatus('Введите текст', true);
+          return;
+        }
+        btnEnc.disabled = true;
+        try {
+          const r = await fetch('/encrypt', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plaintext })
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(data.error || r.statusText);
+          lastCipher = data.ciphertext || '';
+          if (!lastCipher.startsWith(cipherPrefix) && !lastCipher.startsWith(LEGACY_PREFIX)) {
+            throw new Error('Неверный ответ encrypt');
+          }
+          outEl.textContent = lastCipher;
+          btnCopy.disabled = false;
+          btnVk.disabled = false;
+          setStatus('Готово. Скопируйте или откройте чат и вставьте.', false);
+        } catch (e) {
+          lastCipher = '';
+          outEl.textContent = '—';
+          btnCopy.disabled = true;
+          btnVk.disabled = true;
+          setStatus(String(e.message || e), true);
+        } finally {
+          btnEnc.disabled = false;
+        }
+      }
+
+      btnEnc.addEventListener('click', () => void encrypt());
+
+      btnCopy.addEventListener('click', async () => {
+        if (!lastCipher) return;
+        try {
+          await navigator.clipboard.writeText(lastCipher);
+          setStatus('Скопировано в буфер', false);
+        } catch (e) {
+          setStatus('Не удалось скопировать: ' + (e.message || e), true);
+        }
+      });
+
+      btnVk.addEventListener('click', () => {
+        const sel = (peerEl.value || '').trim();
+        const url = sel
+          ? 'https://vk.com/im?sel=' + encodeURIComponent(sel)
+          : 'https://vk.com/im';
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+      fetch('/health')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((h) => {
+          if (h && typeof h.cipher_prefix === 'string' && h.cipher_prefix) {
+            cipherPrefix = h.cipher_prefix;
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

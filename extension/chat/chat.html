@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 ferrumfox.
+  All rights reserved.
+  SPDX-License-Identifier: LicenseRef-AESXY-Proprietary
+-->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AESXY — чат</title>
+  <link rel="stylesheet" href="chat.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <header class="side-head">
+        <h1>AESXY</h1>
+        <button type="button" id="btn-refresh-conv" class="icon-btn" title="Обновить список">↻</button>
+      </header>
+      <div id="conv-status" class="mini-status"></div>
+      <div id="conv-list" class="conv-list"></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h2 id="chat-title">Выберите диалог</h2>
+          <span id="chat-sub" class="muted"></span>
+        </div>
+        <div class="topbar-actions">
+          <label class="inline">
+            <span>Ключ</span>
+            <select id="key-select"></select>
+          </label>
+          <label class="inline chk">
+            <input type="checkbox" id="encryption-enabled" />
+            <span>Шифр. исход.</span>
+          </label>
+          <button type="button" id="btn-keys-panel" class="btn ghost">Ключи…</button>
+          <button type="button" id="btn-media-settings" class="btn ghost">Медиа…</button>
+          <button type="button" id="btn-open-vk" class="btn ghost" title="Открыть этот чат в vk.com">VK</button>
+        </div>
+      </header>
+
+      <div id="keys-drawer" class="drawer hidden">
+        <div class="drawer-inner">
+          <p class="drawer-hint">Управление на хосте (как в popup расширения).</p>
+          <div class="drawer-row">
+            <button type="button" id="btn-gen" class="btn small">Создать ключ</button>
+            <button type="button" id="btn-gen-pass" class="btn small">Из пароля</button>
+            <button type="button" id="btn-add-key" class="btn small">Добавить key</button>
+            <button type="button" id="btn-rename-key" class="btn small">Переименовать</button>
+            <button type="button" id="btn-delete-key" class="btn small">Удалить</button>
+            <button type="button" id="btn-import" class="btn small">Импорт JSON</button>
+            <button type="button" id="btn-export-active" class="btn small">Экспорт active</button>
+            <button type="button" id="btn-export-all" class="btn small">Экспорт all</button>
+          </div>
+          <textarea id="import-area" class="import-area" placeholder='Вставьте JSON ключей'></textarea>
+          <button type="button" id="btn-do-import" class="btn small">Импортировать</button>
+        </div>
+      </div>
+
+      <div id="media-drawer" class="drawer hidden">
+        <div class="drawer-inner">
+          <p class="drawer-hint">Автозагрузка и просмотр медиа в чате AESXY.</p>
+          <div class="drawer-row media-grid">
+            <label class="inline chk">
+              <input type="checkbox" id="media-autoload-images" />
+              <span>Автозагрузка изображений</span>
+            </label>
+            <label class="inline chk">
+              <input type="checkbox" id="media-autoload-videos" />
+              <span>Автозагрузка видео</span>
+            </label>
+            <label class="inline chk">
+              <input type="checkbox" id="media-autoload-audio" />
+              <span>Автозагрузка аудио</span>
+            </label>
+            <label class="inline chk">
+              <input type="checkbox" id="media-autoload-files" />
+              <span>Автозагрузка других файлов</span>
+            </label>
+            <label class="inline">
+              <span>Лимит автозагрузки, МБ</span>
+              <input type="number" id="media-max-autoload-mb" min="1" max="500" step="1" />
+            </label>
+            <label class="inline">
+              <span>Автозагрузка только для сообщений не старше (дней)</span>
+              <input type="number" id="media-max-autoload-age-days" min="0" max="3650" step="1" />
+            </label>
+            <label class="inline chk">
+              <input type="checkbox" id="media-cache-enabled" />
+              <span>Кэшировать расшифрованные медиа</span>
+            </label>
+            <label class="inline">
+              <span>Лимит кэша, МБ</span>
+              <input type="number" id="media-cache-max-mb" min="16" max="4096" step="1" />
+            </label>
+          </div>
+          <div class="drawer-row">
+            <button type="button" id="btn-media-clear-cache" class="btn small ghost">Очистить кэш медиа</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="msg-scroll" class="msg-scroll">
+        <div id="msg-list" class="msg-list"></div>
+      </div>
+
+      <footer class="composer">
+        <div id="proxy-status" class="proxy-line"></div>
+        <div class="composer-row">
+          <input type="file" id="file-input" accept="image/*,video/*,*/*" multiple style="display: none" />
+          <button type="button" id="btn-attach" class="btn ghost attach-btn" disabled title="Файл: выбрать или Ctrl+V в поле сообщения">📎</button>
+          <textarea id="msg-input" rows="2" placeholder="Сообщение… · Ctrl+V — файл из буфера · шифрование на прокси → VK" disabled></textarea>
+          <button type="button" id="btn-send" class="btn send" disabled>Отправить</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+  <div class="chat-copyright">© 2026 ferrumfox. All rights reserved.</div>
+  <script src="chat.js"></script>
+</body>
+</html>

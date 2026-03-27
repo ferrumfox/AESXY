@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "AESXY",
+  "version": "2.2.0",
+  "description": "VK encryption via host proxy. AESXY Chat: dialogs, keys, auto send — без ввода в поле ВК.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "aesxy@aesxy.local",
+      "strict_min_version": "109.0"
+    }
+  },
+  "permissions": ["storage", "clipboardWrite", "proxy", "tabs", "scripting"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:* https://*.userapi.com https://*.vkuseraudio.net https://*.vkuservideo.net https://vk.com https://*.vk.com https://vk.ru https://*.vk.ru"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "https://vk.com/*",
+    "https://*.vk.com/*",
+    "https://vk.ru/*",
+    "https://*.vk.ru/*",
+    "https://*.userapi.com/*",
+    "https://*.vkuseraudio.net/*",
+    "https://*.vkuservideo.net/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://vk.com/*",
+        "https://*.vk.com/*",
+        "https://vk.ru/*",
+        "https://*.vk.ru/*"
+      ],
+      "js": ["vk_api_bridge.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://vk.com/*",
+        "https://*.vk.com/*",
+        "https://vk.ru/*",
+        "https://*.vk.ru/*"
+      ],
+      "js": ["content_script.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "AESXY",
+    "default_popup": "popup/popup.html"
+  }
+}
